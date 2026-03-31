@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { SurplusFood, Delivery } = require('../models');
+const { SurplusFood, Delivery, User } = require('../models');
 
 exports.getAvailablePickups = async (req, res) => {
   try {
@@ -134,16 +134,84 @@ exports.confirmDelivery = async (req, res) => {
   }
 };
 
+exports.getProfile = async (req, res) => {
+  try {
+    const profile = {
+      ...req.user,
+      vehicleType: req.user.vehicleType || 'Not specified',
+      preferredCategories: req.user.preferredCategories || [],
+      notificationsEnabled: req.user.notificationsEnabled !== false,
+      operatingArea: req.user.operatingArea || ''
+    };
+    return res.status(200).json(profile);
+  } catch (error) {
+    console.error('Get profile error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+exports.getImpact = async (req, res) => {
+  try {
+    const collectorId = req.user.id;
+    const totalQuantity = await Delivery.sum('quantity', { where: { collectorId } }) || 0;
+    const meals = totalQuantity * 2;
+    const co2Saved = totalQuantity * 2.5;
+    return res.status(200).json({
+      totalQuantity: parseFloat(totalQuantity.toFixed(1)),
+      meals: Math.round(meals),
+      co2Saved: parseFloat(co2Saved.toFixed(1))
+    });
+  } catch (error) {
+    console.error('Get impact error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+exports.getNotifications = async (req, res) => {
+  try {
+    // Placeholder - extend with real notifications table later
+    const notifications = [
+      { id: 1, message: 'New pickup opportunities available!', type: 'info', read: false },
+      { id: 2, message: 'Your account has been verified!', type: 'success', read: true }
+    ];
+    return res.status(200).json(notifications);
+  } catch (error) {
+    console.error('Get notifications error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 exports.getDeliveryHistory = async (req, res) => {
   try {
     const collectorId = req.user.id;
 
     const deliveries = await Delivery.findAll({
       where: { collectorId },
+      include: [
+        {
+          model: SurplusFood,
+          as: 'surplus',
+          attributes: ['title', 'quantity', 'quantityUnit', 'restaurantId']
+        },
+        {
+          model: User,
+          as: 'restaurant',
+          attributes: ['name'],
+          through: { attributes: [] }
+        }
+      ],
       order: [['createdAt', 'DESC']],
     });
 
-    return res.status(200).json(deliveries);
+    // Transform for frontend
+    const historyData = deliveries.map(d => ({
+      ...d.toJSON(),
+      foodItem: d.surplus ? d.surplus.title : 'Unknown',
+      quantity: d.surplus ? `${d.surplus.quantity} ${d.surplus.quantityUnit || 'kg'}` : 'N/A',
+      restaurantName: d.restaurant ? d.restaurant.name : `Restaurant #${d.surplus?.restaurantId || 'N/A'}`
+    }));
+
+    return res.status(200).json(historyData);
   } catch (error) {
     console.error('Get delivery history error:', error);
     return res.status(500).json({ message: 'Internal server error' });

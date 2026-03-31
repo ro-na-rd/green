@@ -18,10 +18,11 @@ const generateToken = (user) => {
 
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, role, location } = req.body;
+    const { name, email, password, role, location, companyName, phone, vehicleType, operatingArea, preferredCategories } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email, and password are required' });
+    // Common validation
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
     }
 
     const existingUser = await User.findOne({ where: { email } });
@@ -29,15 +30,33 @@ exports.register = async (req, res) => {
       return res.status(409).json({ message: 'Email already in use' });
     }
 
+    // Role-specific validation
+    if (role === 'restaurant') {
+      if (!companyName) {
+        return res.status(400).json({ message: 'Company name is required for restaurants/sponsors' });
+      }
+    } else if (role === 'collector') {
+      if (!phone || !vehicleType || !operatingArea) {
+        return res.status(400).json({ message: 'Phone, vehicle type, and operating area are required for collectors' });
+      }
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
-      name,
+    const userData = {
+      name: role === 'restaurant' ? companyName : name,
       email,
       password: hashedPassword,
       role: role || 'restaurant',
       location: location || null,
-    });
+      companyName: role === 'restaurant' ? companyName : null,
+      phone: role === 'collector' ? phone : null,
+      vehicleType: role === 'collector' ? vehicleType : null,
+      operatingArea: role === 'collector' ? operatingArea : null,
+      preferredCategories: preferredCategories || null,
+    };
+
+    const user = await User.create(userData);
 
     const token = generateToken(user);
 
@@ -50,6 +69,11 @@ exports.register = async (req, res) => {
         role: user.role,
         verified: user.verified,
         location: user.location,
+        companyName: user.companyName,
+        phone: user.phone,
+        vehicleType: user.vehicleType,
+        operatingArea: user.operatingArea,
+        preferredCategories: user.preferredCategories,
       },
       token,
     });
@@ -58,6 +82,7 @@ exports.register = async (req, res) => {
     return res.status(500).json({ message: 'Internal server error' });
   }
 };
+
 
 exports.login = async (req, res) => {
   try {

@@ -57,6 +57,32 @@ exports.getSurplusList = async (req, res) => {
   }
 };
 
+exports.getProfile = async (req, res) => {
+  try {
+    const profile = {
+      ...req.user,
+      notificationsEnabled: req.user.notificationsEnabled !== false,
+    };
+    return res.status(200).json(profile);
+  } catch (error) {
+    console.error('Get profile error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+exports.getNotifications = async (req, res) => {
+  try {
+    const notifications = [
+      { id: 1, message: 'New collector verified in your area!', type: 'info', read: false },
+      { id: 2, message: 'Your listing was picked up successfully!', type: 'success', read: true }
+    ];
+    return res.status(200).json(notifications);
+  } catch (error) {
+    console.error('Get notifications error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 exports.getImpactSummary = async (req, res) => {
   try {
     const surpluses = await SurplusFood.findAll({
@@ -78,4 +104,5 @@ exports.getImpactSummary = async (req, res) => {
     return res.status(500).json({ message: 'Internal server error' });
   }
 };
+
 

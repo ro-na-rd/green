@@ -26,5 +26,20 @@ router.get(
   restaurantController.getImpactSummary
 );
 
+router.get(
+  '/profile',
+  authMiddleware,
+  roleMiddleware('restaurant'),
+  restaurantController.getProfile
+);
+
+router.get(
+  '/notifications',
+  authMiddleware,
+  roleMiddleware('restaurant'),
+  restaurantController.getNotifications
+);
+
 module.exports = router;
+
 

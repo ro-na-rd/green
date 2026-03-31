@@ -381,11 +381,11 @@ const CollectorDashboard = () => {
                     </thead>
                     <tbody>
                       {history.map((d) => (
-                        <tr key={d.id}>
+                      <tr key={d.id}>
                           <td>{new Date(d.pickupTime || d.createdAt).toLocaleDateString()}</td>
                           <td className="table-cell-main">{d.foodItem || 'Food Item'}</td>
-                          <td>{d.quantity} kg</td>
-                          <td>Restaurant #{d.restaurantId}</td>
+                          <td>{d.quantity || 'N/A'}</td>
+                          <td>{d.restaurantName || 'N/A'}</td>
                           <td><StatusBadge status={d.status || 'delivered'} /></td>
                         </tr>
                       ))}

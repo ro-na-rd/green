@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import logo from '../assets/greenbit-logo.png';
 
@@ -7,9 +7,24 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleJoinClick = () => {
     navigate('/register');
+  };
+
+  const handleNavClick = (e, targetId) => {
+    if (location.pathname !== '/') {
+      navigate('/#' + targetId);
+      setOpen(false);
+      return;
+    }
+    e.preventDefault();
+    const element = document.getElementById(targetId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    setOpen(false);
   };
 
   const handleLogout = () => {
@@ -71,10 +86,10 @@ const Navbar = () => {
 
           <div className="navbar-desktop">
             <div className="navbar-links">
-              <a href="#home" className="navbar-link">HOME</a>
-              <a href="#services" className="navbar-link">SERVICES</a>
-              <a href="#about" className="navbar-link">ABOUT US</a>
-              <a href="#contact" className="navbar-link">CONTACT US</a>
+              <a href="#home" onClick={(e) => handleNavClick(e, 'home')} className="navbar-link">HOME</a>
+              <a href="#services" onClick={(e) => handleNavClick(e, 'services')} className="navbar-link">SERVICES</a>
+              <a href="#about" onClick={(e) => handleNavClick(e, 'about')} className="navbar-link">ABOUT US</a>
+              <a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="navbar-link">CONTACT US</a>
             </div>
             {user && (
               <div className="navbar-auth">
@@ -93,10 +108,10 @@ const Navbar = () => {
       {open && (
         <div className="navbar-mobile-wrapper">
           <div className="navbar-mobile">
-            <a href="#home" className="navbar-link navbar-link-mobile" onClick={() => setOpen(false)}>HOME</a>
-            <a href="#services" className="navbar-link navbar-link-mobile" onClick={() => setOpen(false)}>SERVICES</a>
-            <a href="#about" className="navbar-link navbar-link-mobile" onClick={() => setOpen(false)}>ABOUT US</a>
-            <a href="#contact" className="navbar-link navbar-link-mobile" onClick={() => setOpen(false)}>CONTACT US</a>
+            <a href="#home" className="navbar-link navbar-link-mobile" onClick={(e) => handleNavClick(e, 'home')}>HOME</a>
+            <a href="#services" className="navbar-link navbar-link-mobile" onClick={(e) => handleNavClick(e, 'services')}>SERVICES</a>
+            <a href="#about" className="navbar-link navbar-link-mobile" onClick={(e) => handleNavClick(e, 'about')}>ABOUT US</a>
+            <a href="#contact" className="navbar-link navbar-link-mobile" onClick={(e) => handleNavClick(e, 'contact')}>CONTACT US</a>
             {user ? (
               <div className="navbar-mobile-auth">
                 <span className="navbar-mobile-user">{user.name} ({user.role})</span>

@@ -40,5 +40,27 @@ router.get(
   collectorController.getDeliveryHistory
 );
 
+router.get(
+  '/profile',
+  authMiddleware,
+  roleMiddleware('collector'),
+  collectorController.getProfile
+);
+
+router.get(
+  '/impact',
+  authMiddleware,
+  roleMiddleware('collector'),
+  collectorController.getImpact
+);
+
+router.get(
+  '/notifications',
+  authMiddleware,
+  roleMiddleware('collector'),
+  collectorController.getNotifications
+);
+
 module.exports = router;
+
 

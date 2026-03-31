@@ -39,7 +39,28 @@ const User = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
+    companyName: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    phone: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    vehicleType: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    operatingArea: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    preferredCategories: {
+      type: DataTypes.JSON,
+      allowNull: true,
+    },
   },
+
   {
     tableName: 'users',
     timestamps: true,
